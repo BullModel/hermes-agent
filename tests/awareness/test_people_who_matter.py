@@ -261,7 +261,7 @@ def test_a_wake_offers_two_replies_and_the_users_choice_is_kept(accounts, woken)
     assert offer in _awareness_transcript()  # under the wake, where the Inbox shows it
     assert _awareness_roles() == ["assistant"]  # part of the wake's own turn, never a turn of its own
     # The user's own reply, from any of their surfaces (here the CLI), through the turn-notes seam.
-    note = _merge_gateway_notes(_cli(), [{"role": "user", "content": "Don't interrupt me for Dana"}], 0, "")
+    note = _merge_gateway_notes(_cli(), [{"role": "user", "content": "Don't interrupt me for Dana"}], 0, "", "")
     assert "will not interrupt the user for Dana Lee" in note
     _flagged("dana2", DANA, dmarc_pass="acme.example")
     _tick(NIGHT + timedelta(hours=10))  # daytime, past the window: still no wake for Dana
@@ -269,7 +269,7 @@ def test_a_wake_offers_two_replies_and_the_users_choice_is_kept(accounts, woken)
     assert [(r.item_id, r.held) for r in queue.list_in_states(ChangeState.digest)] == [("dana2", Held.muted)]
     # A turn nobody typed never records a choice.
     cron = SimpleNamespace(platform="cron", session_id="c1", _delegate_depth=0)
-    assert _merge_gateway_notes(cron, [{"role": "user", "content": "Always let Dana through"}], 0, "") == ""
+    assert _merge_gateway_notes(cron, [{"role": "user", "content": "Always let Dana through"}], 0, "", "") == ""
     assert people.view().is_muted({"dana@acme.example"})
 
 

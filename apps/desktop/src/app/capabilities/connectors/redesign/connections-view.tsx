@@ -38,7 +38,8 @@ export interface ConnectionsViewProps {
   onAddServer?: () => void
   onCloseCard: () => void
   onConnect: (card: ConnectorCardModel, alias?: string) => Promise<WriteOutcome | void>
-  onDisconnectApp: (card: ConnectorCardModel) => Promise<WriteOutcome>
+  /** Signs out exactly the accounts the confirmation named, by id. */
+  onDisconnectApp: (card: ConnectorCardModel, connectionIds: readonly string[]) => Promise<WriteOutcome>
   onGiveUp: (opId: string) => void
   onOpenCard: (card: ConnectorCardModel) => void
   onOpenPlugins?: (plugin: string) => void
@@ -174,6 +175,12 @@ export function ConnectionsView({
     }
   }
 
+  // "Remove one account instead": stay in the app drawer, whatever page asked for the disconnect.
+  const settleDisconnectInSheet = () => {
+    setDisconnectKey(null)
+    setDisconnectOriginToolsKey(null)
+  }
+
   const openDisconnect = (card: ConnectorCardModel) => {
     setDisconnectOriginToolsKey(toolsCardKey)
     setToolsCardKey(null)
@@ -289,7 +296,8 @@ export function ConnectionsView({
           key={cardKey(activeSheet.card)}
           onClose={closeSheet}
           onConnect={alias => onConnect(activeSheet.card, alias)}
-          onDisconnectApp={() => onDisconnectApp(activeSheet.card)}
+          onDisconnectApp={connectionIds => onDisconnectApp(activeSheet.card, connectionIds)}
+          onDisconnectChooseOne={settleDisconnectInSheet}
           onDisconnectDismiss={dismissDisconnect}
           onExitComplete={releaseSheet}
           onGiveUp={onGiveUp}

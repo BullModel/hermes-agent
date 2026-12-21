@@ -51,8 +51,6 @@ export const jaRedesign: RedesignOverlay = {
     }
   },
   notifications: {
-    sharedProfileWarning:
-      '別の Hermes インストールがこのエージェントを使用しています。両方が設定とデータを共有しているため、変更が競合する可能性があります。このまま続けるか、変更する前にもう一方を終了してください。',
     errors: {
       gatewayAuthFailed:
         'この Hermes は保存済みのサインインを受け付けなくなりました。「マシン」を開いてもう一度サインインするか（または新しいアクセストークンを貼り付けて）、再試行してください。'
@@ -497,6 +495,8 @@ export const jaRedesign: RedesignOverlay = {
       grouping: 'マシンとエージェント',
       aliasHint: '表示名のみ変更します。マシン名とエージェント名は変わりません。'
     },
+    hidePinnedDetails: 'エージェントとマシンを隠す',
+    showPinnedDetails: 'エージェントとマシンを表示',
     profileRail: 'エージェントバー',
     nav: {
       cron: 'ルーティン',
@@ -624,7 +624,9 @@ export const jaRedesign: RedesignOverlay = {
     terminalGatewayRemovedBody:
       'このターミナルが動作していたマシンは削除されたため、再度開けません。このタブを閉じてください。',
     terminalGatewayNoShellBody:
-      'このマシンにはシェルアクセスがないため、このターミナルは再度開けません。このタブを閉じてください。'
+      'このマシンにはシェルアクセスがないため、このターミナルは再度開けません。このタブを閉じてください。',
+    terminalGatewayTooOldBody: 'このマシンの Hermes はリモートターミナルに対応していない古いバージョンです。そちらの Hermes を更新してから、新しいターミナルを開いてください。',
+    terminalGatewayUnresolvedBody: 'Desktop が保存済みのマシンを読み込めなかったため、このターミナルはまだ開けません。読み込まれると開きます。'
   },
   preview: {
     saveScopeChanged: 'この下書きを保存するには、元の接続とエージェントに戻ってください。',
@@ -744,7 +746,8 @@ export const jaRedesign: RedesignOverlay = {
       'このアクティブなチャットへの cwd の変更を適用するにはデスクトップバックエンドを再起動してください。',
     sessionExported: 'チャットをエクスポートしました',
     sessionExportFailed: 'チャットをエクスポートできませんでした',
-    sessionOpenFailed: 'このチャットを開けませんでした'
+    sessionOpenFailed: 'このチャットを開けませんでした',
+    sessionReconnectFailed: 'このチャットに再接続できませんでした'
   },
   tips: {
     items: {

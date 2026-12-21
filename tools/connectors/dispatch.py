@@ -7,6 +7,9 @@ from awareness.outward import ask_before_outward, in_awareness_chat
 from awareness.sender_checks import label_read
 from tools.connectors.read_request import ACCOUNT_ARGUMENT
 from tools.registry import tool_error
+from tools.connectors.data_use import record_data_use
+from tools.connectors.dispatch_facts import record_untrusted
+from tools.connectors.effects import account_generation, remember_account
 from tools.connectors.gateway.config import MAX_CALLS_PER_DISPATCH
 from tools.connectors.gateway.merge import assemble_results, fill_remote_failure, partition_calls
 from tools.connectors.reads import hosted_is_read
@@ -25,16 +28,19 @@ def _outward_refusal(planned):
 
 
 def dispatch_connector_call(name, arguments, tool_call_id, turn_id=None, task_id=None):
-    from tools.connectors.data_use import record_data_use
     from tools.connectors.gateway.bridge import run_remote
 
     partition = partition_calls([{"name": name, "arguments": arguments}])
     if (refusal := _outward_refusal(partition.remote)) is not None:
         return refusal
+    generation = account_generation()
     entries = run_remote(partition.remote, tool_call_id, availability=None, client_factory=None, turn_id=turn_id,
                          task_id=task_id)
     entry = entries[0]
     record_data_use(entry.get("data_use") or ())
+    if entry.get("untrusted"):
+        record_untrusted(name)
+    remember_account(name, arguments, entry.get("account"), generation)
     result = {key: value for key, value in entry.items() if key in {"response", "error", "account"}}
     if "response" in result and len(partition.remote) == 1:  # a watched mail account's senders, checked
         plan = partition.remote[0]
