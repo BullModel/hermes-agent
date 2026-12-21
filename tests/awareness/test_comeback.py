@@ -87,15 +87,15 @@ def test_every_surface_gets_it_through_the_turn_notes_seam(waiting):
     away_note(_person(), now=hermes_now() - timedelta(hours=9))
     agent = _person()
     messages = [{"role": "user", "content": "morning"}]
-    assert "Invoice due" in _merge_gateway_notes(agent, messages, 0, "")
+    assert "Invoice due" in _merge_gateway_notes(agent, messages, 0, "", "")
 
 
 def test_a_vetoed_turn_makes_no_summary_call_and_keeps_it_for_the_next_message(waiting):
     away_note(_person(), now=hermes_now() - timedelta(hours=9))
     messages = [{"role": "user", "content": "morning"}]
-    assert _merge_gateway_notes(_person(), messages, 0, "", blocked=True) == ""
+    assert _merge_gateway_notes(_person(), messages, 0, "", "", blocked=True) == ""
     assert waiting == []
-    assert "Invoice due" in _merge_gateway_notes(_person(), messages, 0, "")
+    assert "Invoice due" in _merge_gateway_notes(_person(), messages, 0, "", "")
 
 
 def test_status_counts_what_the_come_back_summaries_cost(waiting, monkeypatch):

@@ -5,14 +5,18 @@ from __future__ import annotations
 import argparse
 
 
-def build_connectors_parser(subparsers) -> None:
-    """Attach the ``connectors`` subcommand to ``subparsers``."""
+def _cmd_connectors(args):
     from hermes_cli.connectors_cmd import cmd_connectors
 
+    return cmd_connectors(args)
+
+
+def build_connectors_parser(subparsers) -> None:
+    """Attach the ``connectors`` subcommand to ``subparsers``."""
     parser = subparsers.add_parser(
         "connectors", help="Manage hosted app connectors and their accounts",
         description="List, connect, rename and remove the app accounts Hermes uses through Nous Portal, "
-                    "and run read-only app calls from scripts.")
+                    "choose which apps each agent (profile) may use, and run read-only app calls from scripts.")
     actions = parser.add_subparsers(dest="connectors_action")
 
     actions.add_parser("list", aliases=["ls"], help="Show every connector and whether it is connected")
@@ -64,10 +68,22 @@ def build_connectors_parser(subparsers) -> None:
                       help="Tool arguments as a JSON object (default: {})")
     call.add_argument("--mcp", action="store_true", help="APP is an MCP server configured in this profile")
 
-    parser.set_defaults(func=cmd_connectors)
+    for verb, what in (("enable", "Let this agent (profile) use an app"),
+                       ("disable", "Hide an app from this agent (profile); other agents keep it")):
+        toggle = actions.add_parser(verb, help=what)
+        toggle.add_argument("app", help="App to turn on or off, for example gmail")
+
+    parser.set_defaults(func=_cmd_connectors)
+    transfer = subparsers.add_parser("connector-transfer", help="Process a Desktop file transfer from standard input")
+    transfer.set_defaults(func=_transfer)
 
     # Registered here, not in main.py: main.py is past its size cap, and awareness reads what the
     # connectors watch.
     from hermes_cli.subcommands.awareness import build_awareness_parser
 
     build_awareness_parser(subparsers)
+
+
+def _transfer(args) -> None:
+    from tools.connectors.gateway.device_transfer import main
+    main(args)
