@@ -34,6 +34,11 @@ class AccountOverview:
     last_ok_at: Optional[str]
     paused: bool
     broken: Optional[str]
+    # How often its watcher job actually runs (None: no interval job, e.g. while it is being set up).
+    check_every_minutes: Optional[int] = None
+    # When an item the Portal PUSHED for this account last arrived here (a queued row whose source is
+    # push). None means none arrived: a push registration alone is never shown as push working.
+    last_push_at: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -90,7 +95,24 @@ def _next_digest(job: dict[str, Any], schedule: str) -> Optional[str]:
     return compute_next_run(parse_schedule(schedule, timezone=job), timezone=job)
 
 
-def _account(account, row, broken: dict[str, str], worked: dict[str, str]) -> AccountOverview:
+def _last_pushes() -> dict[str, str]:
+    """Per account, when the newest pushed item still in the queue was received (only receipts count)."""
+    from awareness import queue
+
+    with queue.transaction() as conn:
+        rows = conn.execute("SELECT account, MAX(received_at) AS at FROM awareness_changes "
+                            "WHERE source = 'push' GROUP BY account").fetchall()
+    return {str(row["account"]): str(row["at"]) for row in rows if row["at"]}
+
+
+def _interval_minutes(job: dict[str, Any]) -> Optional[int]:
+    schedule = job.get("schedule") or {}
+    minutes = schedule.get("minutes") if schedule.get("kind") == "interval" else None
+    return int(minutes) if isinstance(minutes, (int, float)) and minutes > 0 else None
+
+
+def _account(account, row, broken: dict[str, str], worked: dict[str, str],
+             pushed: Optional[dict[str, str]] = None) -> AccountOverview:
     from awareness.watch_jobs import watcher_job
 
     job = watcher_job(account) or {}
@@ -101,7 +123,8 @@ def _account(account, row, broken: dict[str, str], worked: dict[str, str]) -> Ac
         cap_holds=row.cap_holds if row else 0, cost_usd=row.cost_usd if row else 0.0,
         last_check_at=job.get("last_run_at"), last_status=job.get("last_status"),
         last_ok_at=worked.get(account.key),
-        paused=bool(job) and job.get("state") == "paused", broken=broken.get(account.key))
+        paused=bool(job) and job.get("state") == "paused", broken=broken.get(account.key),
+        check_every_minutes=_interval_minutes(job), last_push_at=(pushed or {}).get(account.key))
 
 
 def awareness_overview(*, now: Optional[datetime] = None) -> AwarenessOverview:
@@ -123,9 +146,10 @@ def awareness_overview(*, now: Optional[datetime] = None) -> AwarenessOverview:
         broken.setdefault(incident.account, incident.error)
     accounts = watched_accounts()
     worked = queue.last_event_at("tick")
+    pushed = _last_pushes()
     digest = _digest_job() or {}
     return AwarenessOverview(
-        accounts=tuple(_account(a, rows.get(a.key), broken, worked) for a in accounts),
+        accounts=tuple(_account(a, rows.get(a.key), broken, worked, pushed) for a in accounts),
         watchable_apps=tuple(sorted(DEFINITIONS)),
         wakes_today=report.wakes_today, held_by_cap_today=report.held_by_cap_today,
         triage_calls=report.triage_calls, triaged_today=report.triaged_today,

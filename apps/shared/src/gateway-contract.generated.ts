@@ -62,6 +62,8 @@ export interface AwarenessAccountStatus {
   last_ok_at?: string | null
   paused: boolean
   broken?: string | null
+  check_every_minutes?: number | null
+  last_push_at?: string | null
 }
 export interface AwarenessPerson {
   name: string

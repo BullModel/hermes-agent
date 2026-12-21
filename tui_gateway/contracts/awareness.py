@@ -60,6 +60,11 @@ class AwarenessAccountStatus(Result):
     paused: bool
     # The open broken-watcher notice's text, while the watcher keeps failing.
     broken: str | None = None
+    # How often the watcher job checks the account (None: no interval job).
+    check_every_minutes: int | None = None
+    # When a Portal-pushed item for this account last arrived; None = none received (a push
+    # registration alone never sets it).
+    last_push_at: str | None = None
 
 
 class AwarenessPerson(Result):

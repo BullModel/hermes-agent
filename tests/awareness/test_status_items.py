@@ -39,3 +39,24 @@ def test_last_worked_is_the_latest_tick_per_account():
     assert set(worked) == {"mcp:mail"}  # an account whose reads all failed never worked
     assert worked["mcp:mail"] == max(e["at"] for e in queue.events_since("1970-01-01T00:00:00+00:00")
                                      if e["kind"] == "tick")
+
+
+def test_push_shows_only_once_a_pushed_item_arrived_and_the_check_interval_is_the_jobs():
+    from awareness.consent import WatchAccount
+    from awareness.overview import awareness_overview
+    from awareness.queue import Change, ChangeSource, commit_tick
+    from awareness.watch_jobs import start_watching
+
+    gmail, mail = WatchAccount.parse("gmail@c1"), WatchAccount.parse("mcp:mail")
+    for account in (gmail, mail):
+        start_watching(account)  # registration alone: no push receipt yet
+    before = {a.key: a for a in awareness_overview().accounts}
+    assert before["gmail@c1"].last_push_at is None and before["gmail@c1"].check_every_minutes == 5
+
+    commit_tick("mcp:mail", [Change(app="mail", item_id="p1", kind="message", summary={})], None)
+    commit_tick("gmail@c1", [Change(app="gmail", item_id="m1", kind="message", summary={})], None,
+                source=ChangeSource.push)
+
+    after = {a.key: a for a in awareness_overview().accounts}
+    assert after["gmail@c1"].last_push_at  # a pushed item was received
+    assert after["mcp:mail"].last_push_at is None  # pulled rows never read as push

@@ -6757,6 +6757,30 @@
             ],
             "default": null,
             "title": "Broken"
+          },
+          "check_every_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Check Every Minutes"
+          },
+          "last_push_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Last Push At"
           }
         },
         "required": [
