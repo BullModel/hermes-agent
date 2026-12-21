@@ -35,6 +35,9 @@ export interface AwarenessCopy {
     noLongerConnected: string
     staleSignIn: (name: string) => string
     stopOld: string
+    /** A stopped hosted watch the Portal has not finished removing (never shown as watching). */
+    stoppingUnconfirmed: string
+    stoppingVendorCleanup: (app: string) => string
     /** A watched local server's state, instead of "On, unused": watching reads it. */
     inUseForWatching: string
   }

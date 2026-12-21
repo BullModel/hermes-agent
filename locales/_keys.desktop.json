@@ -682,6 +682,8 @@
     "awareness.watch.statusOff",
     "awareness.watch.statusWatching",
     "awareness.watch.stopOld",
+    "awareness.watch.stoppingUnconfirmed",
+    "awareness.watch.stoppingVendorCleanup",
     "awareness.watch.switchLabel",
     "awareness.watch.title",
     "billingBlock.addCredits",

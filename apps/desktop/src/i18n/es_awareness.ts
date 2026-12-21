@@ -23,7 +23,11 @@ export const esAwareness: AwarenessCopy = {
     noLongerConnected: 'ya no está conectada',
     staleSignIn: (name: string) =>
       `Hermes observaba un inicio de sesión anterior de ${name} que ya no está conectado, así que no puede revisarlo. Activa la observación en la cuenta que volviste a conectar para seguir observándola.`,
-    stopOld: 'Dejar de observar el inicio de sesión anterior'
+    stopOld: 'Dejar de observar el inicio de sesión anterior',
+    stoppingUnconfirmed:
+      'Detenido. Nous Portal aún no lo ha confirmado; Hermes sigue pidiéndolo e ignora lo que aún llegue.',
+    stoppingVendorCleanup: (app: string) =>
+      `Detenido. Nous Portal terminó la observación; la limpieza en ${app} aún está en curso y se reintenta cada hora. Hermes ignora lo que aún llegue.`
   },
   panel: {
     title: 'Atención',

@@ -7,6 +7,8 @@ calling profile. The panel's editable settings go through ``config.set`` (``awar
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import Field
 
 from .base import Result
@@ -76,6 +78,18 @@ class AwarenessPerson(Result):
     sent: int = 0
 
 
+class AwarenessStopping(Result):
+    """A hosted account the user stopped watching whose Portal-side watch is not fully gone yet.
+    Consent is already withdrawn and Hermes drops anything still pushed for it. ``state``:
+    ``unconfirmed`` = the Portal has not confirmed the DELETE yet (Hermes keeps asking);
+    ``vendor_cleanup`` = the Portal ended the watch but the app's own cleanup is still pending
+    (DELETE answered 502 ``watch_cleanup_pending``; the Portal retries it hourly)."""
+
+    connection_id: str
+    app: str | None = None
+    state: Literal["unconfirmed", "vendor_cleanup"]
+
+
 class AwarenessStatusResult(Result):
     """Counts cover the last 24 hours except the ``*_today`` ones (the profile's local day so far,
     the day the wake cap applies to)."""
@@ -103,6 +117,8 @@ class AwarenessStatusResult(Result):
     digest_source: str = ""
     triage_model: str = ""  # the model the last triage call ran on; "" before the first
     people: list[AwarenessPerson] = Field(default_factory=list)  # read-only: who Hermes treats as important, and why
+    # Stopped hosted watches still being cleaned up on the Portal side (never shown as watching).
+    stopping: list[AwarenessStopping] = Field(default_factory=list)
 
 
 method(

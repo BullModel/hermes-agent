@@ -23,7 +23,11 @@ export const enAwareness: AwarenessCopy = {
     noLongerConnected: 'no longer connected',
     staleSignIn: (name: string) =>
       `Hermes was watching an earlier ${name} sign-in that is no longer connected, so it can’t check it. Turn watching on for the account you reconnected to keep it watched.`,
-    stopOld: 'Stop watching the old sign-in'
+    stopOld: 'Stop watching the old sign-in',
+    stoppingUnconfirmed:
+      'Stopped. Nous Portal hasn’t confirmed it yet; Hermes keeps asking and ignores anything it still sends.',
+    stoppingVendorCleanup: (app: string) =>
+      `Stopped. Nous Portal ended the watch; ${app}’s own cleanup is still finishing and is retried hourly. Hermes ignores anything it still sends.`
   },
   panel: {
     title: 'Awareness',

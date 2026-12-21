@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Optional
 
-__all__ = ["AccountOverview", "AwarenessOverview", "PersonOverview", "awareness_overview"]
+__all__ = ["AccountOverview", "AwarenessOverview", "PersonOverview", "StoppingOverview", "awareness_overview"]
 
 
 @dataclass(frozen=True)
@@ -50,6 +50,13 @@ class PersonOverview:
 
 
 @dataclass(frozen=True)
+class StoppingOverview:
+    connection_id: str
+    app: Optional[str]
+    state: str  # unconfirmed | vendor_cleanup
+
+
+@dataclass(frozen=True)
 class AwarenessOverview:
     accounts: tuple[AccountOverview, ...]
     watchable_apps: tuple[str, ...]
@@ -72,6 +79,9 @@ class AwarenessOverview:
     digest_source: str = ""  # config | activity | default: where digest_at came from
     triage_model: str = ""  # the model the last triage call ran on
     people: tuple[PersonOverview, ...] = ()  # read-only: who Hermes treats as important, and why
+    # Stopped hosted watches whose Portal-side cleanup is not finished. Empty until the awareness
+    # package records unconfirmed / cleanup-pending withdrawals (#165747's unwatch retry).
+    stopping: tuple[StoppingOverview, ...] = ()
 
 
 def _digest_job() -> Optional[dict[str, Any]]:

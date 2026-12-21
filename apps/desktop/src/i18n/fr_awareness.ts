@@ -22,7 +22,11 @@ export const frAwareness: AwarenessCopy = {
     noLongerConnected: 'n’est plus connecté',
     staleSignIn: (name: string) =>
       `Hermes surveillait une ancienne connexion ${name} qui n’est plus connectée, il ne peut donc plus la vérifier. Activez la surveillance du compte reconnecté pour qu’il reste surveillé.`,
-    stopOld: 'Ne plus surveiller l’ancienne connexion'
+    stopOld: 'Ne plus surveiller l’ancienne connexion',
+    stoppingUnconfirmed:
+      'Arrêté. Nous Portal ne l’a pas encore confirmé ; Hermes continue de le demander et ignore ce qui arrive encore.',
+    stoppingVendorCleanup: (app: string) =>
+      `Arrêté. Nous Portal a mis fin à la surveillance ; le nettoyage côté ${app} est encore en cours et réessayé toutes les heures. Hermes ignore ce qui arrive encore.`
   },
   panel: {
     title: 'Vigilance',

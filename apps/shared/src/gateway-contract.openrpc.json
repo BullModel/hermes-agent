@@ -6938,6 +6938,13 @@
             },
             "title": "People",
             "type": "array"
+          },
+          "stopping": {
+            "items": {
+              "$ref": "#/components/schemas/AwarenessStopping"
+            },
+            "title": "Stopping",
+            "type": "array"
           }
         },
         "required": [
@@ -6957,6 +6964,42 @@
           "digest_at"
         ],
         "title": "AwarenessStatusResult",
+        "type": "object"
+      },
+      "AwarenessStopping": {
+        "additionalProperties": false,
+        "description": "A hosted account the user stopped watching whose Portal-side watch is not fully gone yet.\nConsent is already withdrawn and Hermes drops anything still pushed for it. ``state``:\n``unconfirmed`` = the Portal has not confirmed the DELETE yet (Hermes keeps asking);\n``vendor_cleanup`` = the Portal ended the watch but the app's own cleanup is still pending\n(DELETE answered 502 ``watch_cleanup_pending``; the Portal retries it hourly).",
+        "properties": {
+          "connection_id": {
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "app": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "App"
+          },
+          "state": {
+            "enum": [
+              "unconfirmed",
+              "vendor_cleanup"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id",
+          "state"
+        ],
+        "title": "AwarenessStopping",
         "type": "object"
       },
       "AwarenessWatchSetParams": {

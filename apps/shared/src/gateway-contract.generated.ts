@@ -43,6 +43,7 @@ export interface AwarenessStatusResult {
   digest_source?: string
   triage_model?: string
   people?: AwarenessPerson[]
+  stopping?: AwarenessStopping[]
 }
 export interface AwarenessAccountStatus {
   key: string
@@ -70,6 +71,12 @@ export interface AwarenessPerson {
   reason: string
   reasons?: string[]
   sent?: number
+}
+/** A hosted account the user stopped watching whose Portal-side watch is not fully gone yet. Consent is already withdrawn and Hermes drops anything still pushed for it. ``state``: ``unconfirmed`` = the Portal has not confirmed the DELETE yet (Hermes keeps asking); ``vendor_cleanup`` = the Portal ended the watch but the app's own cleanup is still pending (DELETE answered 502 ``watch_cleanup_pending``; the Portal retries it hourly). */
+export interface AwarenessStopping {
+  connection_id: string
+  app?: string | null
+  state: 'unconfirmed' | 'vendor_cleanup'
 }
 /** ``_serialize_usage_model`` — also embedded as ``usage`` in the billing / subscription states, where the fail-open form is a bare ``{available: false}`` (no ``ok``). */
 export interface UsageModel {

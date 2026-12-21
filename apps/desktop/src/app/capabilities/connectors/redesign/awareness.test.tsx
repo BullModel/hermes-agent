@@ -288,6 +288,38 @@ describe('Let Hermes watch this', () => {
     expect(statusLines()).toEqual(['Watching · not checked yet'])
   })
 
+  it('a stop the Portal has not finished reads Off with what is still pending, never as watching', async () => {
+    for (const [state, text] of [
+      [
+        'unconfirmed',
+        'Stopped. Nous Portal hasn’t confirmed it yet; Hermes keeps asking and ignores anything it still sends.'
+      ],
+      [
+        'vendor_cleanup',
+        'Stopped. Nous Portal ended the watch; Gmail’s own cleanup is still finishing and is retried hourly. Hermes ignores anything it still sends.'
+      ]
+    ] as const) {
+      $awareness.set({})
+      serveAwareness([], { stopping: [{ app: 'gmail', connection_id: 'conn_1', state }] })
+
+      const view = renderWith(
+        <>
+          <Watch accounts={[ACCOUNT]} card={GMAIL} />
+          <AwarenessPanel cards={[GMAIL]} profile={SCOPE} />
+        </>
+      )
+
+      const toggle = await screen.findByRole('switch', { name: 'Let Hermes watch work' })
+      expect(toggle.getAttribute('aria-checked')).toBe('false')
+      expect(statusLines()).toEqual(['Off'])
+      await waitFor(() =>
+        expect(view.container.querySelector('[data-slot="awareness-watch-stopping"]')?.textContent).toBe(text)
+      )
+      expect(view.container.querySelector('[data-slot="awareness-stopping"]')?.textContent).toBe(`Gmail: ${text}`)
+      view.unmount()
+    }
+  })
+
   it('says how often it checks, and a push only once a pushed update arrived', async () => {
     const watched = (lastPush: null | string) =>
       entry({

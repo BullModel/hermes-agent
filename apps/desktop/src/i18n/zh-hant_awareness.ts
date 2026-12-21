@@ -22,7 +22,10 @@ export const zhHantAwareness: AwarenessCopy = {
     noLongerConnected: '已不再連線',
     staleSignIn: (name: string) =>
       `Hermes 之前在關注一個已不再連線的 ${name} 登入，因此無法檢查。請為重新連線的帳號開啟關注，以繼續關注。`,
-    stopOld: '停止關注舊登入'
+    stopOld: '停止關注舊登入',
+    stoppingUnconfirmed: '已停止。Nous Portal 尚未確認；Hermes 會繼續請求，並忽略之後仍傳來的內容。',
+    stoppingVendorCleanup: (app: string) =>
+      `已停止。Nous Portal 已結束關注；${app} 那邊的清理仍在進行，每小時重試一次。Hermes 會忽略之後仍傳來的內容。`
   },
   panel: {
     title: '感知',

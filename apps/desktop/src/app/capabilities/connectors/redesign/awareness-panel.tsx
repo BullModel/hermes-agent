@@ -24,7 +24,7 @@ import {
 import type { ConnectorCardModel } from '../types'
 
 import { BrokenWatchNotice } from './broken-watch-notice'
-import { watchReachLine, watchStatusLine } from './watch-card'
+import { stoppingLine, watchReachLine, watchStatusLine } from './watch-card'
 
 export interface AwarenessPanelProps {
   /** The page's app cards, to name each watched account the way the page does. */
@@ -160,6 +160,17 @@ export function AwarenessPanel({ cards, profile }: AwarenessPanelProps) {
                 </ul>
               </div>
             ) : null}
+
+            {(status.stopping ?? []).map(row => {
+              const app = cards.find(card => card.slug === row.app)?.name ?? row.app ?? ''
+
+              return (
+                <p className={META} data-slot="awareness-stopping" key={row.connection_id}>
+                  {app ? `${app}: ` : ''}
+                  {stoppingLine(row, t.awareness.watch, app)}
+                </p>
+              )
+            })}
 
             <div className="grid gap-1" data-slot="awareness-people">
               <h4 className={META}>{copy.importantPeople}</h4>

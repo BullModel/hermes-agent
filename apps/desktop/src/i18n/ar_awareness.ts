@@ -22,7 +22,10 @@ export const arAwareness: AwarenessCopy = {
     noLongerConnected: 'لم يعد متصلاً',
     staleSignIn: (name: string) =>
       `كان Hermes يراقب تسجيل دخول سابقاً إلى ${name} لم يعد متصلاً، لذا لا يمكنه التحقق منه. فعّل المراقبة للحساب الذي أعدت ربطه ليظل مراقَباً.`,
-    stopOld: 'إيقاف مراقبة تسجيل الدخول القديم'
+    stopOld: 'إيقاف مراقبة تسجيل الدخول القديم',
+    stoppingUnconfirmed: 'تم الإيقاف. لم يؤكد Nous Portal ذلك بعد؛ يواصل Hermes الطلب ويتجاهل أي شيء لا يزال يصل.',
+    stoppingVendorCleanup: (app: string) =>
+      `تم الإيقاف. أنهى Nous Portal المراقبة؛ لا يزال التنظيف لدى ${app} جارياً ويُعاد كل ساعة. يتجاهل Hermes أي شيء لا يزال يصل.`
   },
   panel: {
     title: 'الانتباه',

@@ -23,7 +23,11 @@ export const jaAwareness: AwarenessCopy = {
     noLongerConnected: '接続されていません',
     staleSignIn: (name: string) =>
       `Hermes は以前の ${name} のサインインを見守っていましたが、接続されていないため確認できません。見守りを続けるには、再接続したアカウントで見守りをオンにしてください。`,
-    stopOld: '以前のサインインの見守りを停止'
+    stopOld: '以前のサインインの見守りを停止',
+    stoppingUnconfirmed:
+      '停止しました。Nous Portal はまだ確認していません。Hermes は確認を求め続け、届いたものは無視します。',
+    stoppingVendorCleanup: (app: string) =>
+      `停止しました。Nous Portal は見守りを終了しました。${app} 側の後処理はまだ続いており、1時間ごとに再試行されます。Hermes は届いたものを無視します。`
   },
   panel: {
     title: 'アウェアネス',

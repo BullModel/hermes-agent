@@ -1,3 +1,4 @@
+import type { AwarenessStopping } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
 
@@ -154,6 +155,7 @@ export function WatchCard({ accounts, canReconnect, card, onReconnect, profile }
       <ul className="grid">
         {targets.map(target => (
           <WatchRow
+            appName={card.name}
             entry={watchedEntry(state.status, target)}
             key={watchOnSpelling(target)}
             onChange={on => void toggle(target, on)}
@@ -161,6 +163,11 @@ export function WatchCard({ accounts, canReconnect, card, onReconnect, profile }
             pending={state.pending.some(
               item => item === watchOnSpelling(target) || item === watchedEntry(state.status, target)?.key
             )}
+            stopping={
+              target.kind === 'hosted'
+                ? state.status?.stopping?.find(row => row.connection_id === target.connectionId)
+                : undefined
+            }
             target={target}
           />
         ))}
@@ -175,11 +182,20 @@ export function WatchCard({ accounts, canReconnect, card, onReconnect, profile }
 }
 
 interface WatchRowProps {
+  /** The app's name as the page shows it ("Gmail"). */
+  appName: string
   entry: ReturnType<typeof watchedEntry>
   onChange: (on: boolean) => void
   onReconnect?: () => void
   pending: boolean
+  /** A stopped watch the Portal has not finished removing. */
+  stopping?: AwarenessStopping
   target: WatchTarget
+}
+
+/** What is still true after a stop the Portal has not finished; never reads as watching. */
+export function stoppingLine(stopping: AwarenessStopping, copy: WatchCopy, appName: string): string {
+  return stopping.state === 'vendor_cleanup' ? copy.stoppingVendorCleanup(appName) : copy.stoppingUnconfirmed
 }
 
 type WatchEntry = NonNullable<ReturnType<typeof watchedEntry>>
@@ -231,7 +247,7 @@ export function watchReachLine(entry: undefined | WatchEntry, copy: WatchCopy, l
   return parts.join(' · ')
 }
 
-function WatchRow({ entry, onChange, onReconnect, pending, target }: WatchRowProps) {
+function WatchRow({ appName, entry, onChange, onReconnect, pending, stopping, target }: WatchRowProps) {
   const { locale, t } = useI18n()
   const copy = t.awareness.watch
   const label = copy.switchLabel(target.name)
@@ -257,6 +273,14 @@ function WatchRow({ entry, onChange, onReconnect, pending, target }: WatchRowPro
             data-slot="awareness-watch-reach"
           >
             {watchReachLine(entry, copy, locale)}
+          </p>
+        ) : null}
+        {stopping && !entry ? (
+          <p
+            className="text-[length:var(--portal-type-meta-size)] text-(--portal-text-tertiary)"
+            data-slot="awareness-watch-stopping"
+          >
+            {stoppingLine(stopping, copy, appName)}
           </p>
         ) : null}
         {entry?.broken ? (

@@ -23,7 +23,11 @@ export const deAwareness: AwarenessCopy = {
     noLongerConnected: 'nicht mehr verbunden',
     staleSignIn: (name: string) =>
       `Hermes hat eine frühere Anmeldung bei ${name} beobachtet, die nicht mehr verbunden ist, und kann sie nicht prüfen. Schalte das Beobachten für das neu verbundene Konto ein, damit es weiter beobachtet wird.`,
-    stopOld: 'Alte Anmeldung nicht mehr beobachten'
+    stopOld: 'Alte Anmeldung nicht mehr beobachten',
+    stoppingUnconfirmed:
+      'Beendet. Nous Portal hat es noch nicht bestätigt; Hermes fragt weiter nach und ignoriert alles, was noch ankommt.',
+    stoppingVendorCleanup: (app: string) =>
+      `Beendet. Nous Portal hat das Beobachten beendet; die Bereinigung bei ${app} läuft noch und wird stündlich wiederholt. Hermes ignoriert alles, was noch ankommt.`
   },
   panel: {
     title: 'Aufmerksamkeit',
