@@ -1,11 +1,16 @@
-import type { AwarenessAccountStatus, AwarenessStatusResult, ConnectorAccountRow } from '@hermes/shared'
+import {
+  type AwarenessAccountStatus,
+  type AwarenessStatusResult,
+  type ConnectorAccountRow,
+  JsonRpcGatewayError
+} from '@hermes/shared'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n'
 import { setPrimaryGateway } from '@/store/gateway'
 
-import { $awareness, formatCostToday, watchedEntry } from '../data/awareness'
+import { $awareness, awarenessFor, formatCostToday, watchedEntry } from '../data/awareness'
 import type { ConnectorCardModel } from '../types'
 
 import { AwarenessPanel } from './awareness-panel'
@@ -401,6 +406,31 @@ describe('Awareness panel', () => {
     renderWith(<AwarenessPanel cards={[]} profile={SCOPE} />)
 
     expect((await screen.findByText(/not watching any account/)).textContent).toContain('Let Hermes watch this')
+  })
+
+  it('hides itself and the switch, without an error, on a backend that has no watching', async () => {
+    for (const answer of [
+      () => Promise.reject(new JsonRpcGatewayError('unknown method: awareness.status', { code: -32601 })),
+      () => Promise.resolve({})
+    ]) {
+      const request = vi.fn(async (method: string) => (method === 'awareness.status' ? answer() : {}))
+
+      // SAFETY: the connector RPC layer calls only `request` on the primary socket in these tests.
+      setPrimaryGateway({ request } as never)
+      $awareness.set({})
+
+      const { container } = renderWith(
+        <>
+          <AwarenessPanel cards={[]} profile={SCOPE} />
+          <Watch accounts={[ACCOUNT]} card={GMAIL} />
+        </>
+      )
+
+      await waitFor(() => expect(request.mock.calls.some(([method]) => method === 'awareness.status')).toBe(true))
+      await waitFor(() => expect(awarenessFor($awareness.get(), SCOPE).loading).toBe(false))
+      expect(container.textContent).toBe('')
+      cleanup()
+    }
   })
 })
 

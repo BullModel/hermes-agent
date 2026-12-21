@@ -7,7 +7,7 @@ import { normalizeProfileKey } from '@/store/profile'
 
 import type { ConnectorCardModel } from '../types'
 
-import { awarenessStatus, setAwarenessWatch } from './rpc'
+import { awarenessStatus, ConnectorRpcError, setAwarenessWatch } from './rpc'
 
 /**
  * Awareness for one profile: which accounts Hermes may watch (the switch on each app's page) and
@@ -48,13 +48,32 @@ function patch(scope: ProfileScope, change: Partial<AwarenessState>): void {
 
 const messageOf = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause))
 
+/** A backend without watching (one that predates it) answers the method as unknown. */
+const isUnknownMethod = (cause: unknown) => cause instanceof ConnectorRpcError && cause.code === -32601
+
+/** Only a reply shaped like `awareness.status` drives the switch and the panel; anything else hides them. */
+function asStatus(reply: unknown): AwarenessStatusResult | null {
+  const status = reply as Partial<AwarenessStatusResult> | null
+
+  return status &&
+    Array.isArray(status.accounts) &&
+    typeof status.quiet_start === 'string' &&
+    typeof status.quiet_end === 'string' &&
+    typeof status.digest_at === 'string'
+    ? (status as AwarenessStatusResult)
+    : null
+}
+
 export async function refreshAwareness(scope: ProfileScope): Promise<void> {
   patch(scope, { loading: true })
 
   try {
-    patch(scope, { error: null, loading: false, status: await awarenessStatus(scope) })
+    patch(scope, { error: null, loading: false, status: asStatus(await awarenessStatus(scope)) })
   } catch (cause) {
-    patch(scope, { error: messageOf(cause), loading: false })
+    patch(
+      scope,
+      isUnknownMethod(cause) ? { error: null, loading: false, status: null } : { error: messageOf(cause), loading: false }
+    )
   }
 }
 
