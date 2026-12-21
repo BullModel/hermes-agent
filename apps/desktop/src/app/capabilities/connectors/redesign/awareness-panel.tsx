@@ -74,7 +74,8 @@ export function AwarenessPanel({ cards, profile }: AwarenessPanelProps) {
     [
       copy.costToday,
       formatCostToday(status.cost_today_usd, copy.costUnderCent),
-      status.triage_model ? copy.sortedBy(status.triage_model) : undefined
+      // Named only once something was sorted today: before that it is a plan, not a fact.
+      status.triage_model && status.triaged_today > 0 ? copy.sortedBy(status.triage_model) : undefined
     ],
     [copy.savedForDigest, copy.items(status.in_digest)]
   ]

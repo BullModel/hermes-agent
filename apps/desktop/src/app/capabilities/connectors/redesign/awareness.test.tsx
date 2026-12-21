@@ -520,12 +520,13 @@ describe('Awareness panel', () => {
     expect(within(settings).queryByLabelText(/Quiet hours/)).toBeNull()
   })
 
-  it('says nothing is watched when the list is empty', async () => {
-    serveAwareness()
+  it('says nothing is watched when the list is empty, and names no sorting model before anything was sorted', async () => {
+    serveAwareness([], { triage_model: 'fake-model', triaged_today: 0 })
 
     renderWith(<AwarenessPanel cards={[]} profile={SCOPE} />)
 
     expect((await screen.findByText(/not watching any account/)).textContent).toContain('Let Hermes watch this')
+    expect(screen.queryByText(/sorted by/)).toBeNull()
   })
 
   it('hides itself and the switch, without an error, on a backend that has no watching', async () => {
