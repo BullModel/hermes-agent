@@ -16,7 +16,13 @@ export const frAwareness: AwarenessCopy = {
     paused: 'en pause',
     broken: (name: string) => `Hermes n’a pas pu vérifier ${name}. Il réessaiera ; si cela se répète, reconnectez-le.`,
     details: 'Détails',
-    inUseForWatching: 'Utilisé pour la surveillance'
+    inUseForWatching: 'Utilisé pour la surveillance',
+    checkedEvery: (minutes: number) => `toutes les ${minutes} min`,
+    pushArrived: (when: string) => `mise à jour envoyée reçue ${when}`,
+    noLongerConnected: 'n’est plus connecté',
+    staleSignIn: (name: string) =>
+      `Hermes surveillait une ancienne connexion ${name} qui n’est plus connectée, il ne peut donc plus la vérifier. Activez la surveillance du compte reconnecté pour qu’il reste surveillé.`,
+    stopOld: 'Ne plus surveiller l’ancienne connexion'
   },
   panel: {
     title: 'Vigilance',

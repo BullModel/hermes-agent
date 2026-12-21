@@ -17,7 +17,13 @@ export const jaAwareness: AwarenessCopy = {
     broken: (name: string) =>
       `Hermes は ${name} を確認できませんでした。もう一度試します。続くようなら再接続してください。`,
     details: '詳細',
-    inUseForWatching: '見守りに使用中'
+    inUseForWatching: '見守りに使用中',
+    checkedEvery: (minutes: number) => `${minutes}分ごと`,
+    pushArrived: (when: string) => `プッシュ更新を受信 ${when}`,
+    noLongerConnected: '接続されていません',
+    staleSignIn: (name: string) =>
+      `Hermes は以前の ${name} のサインインを見守っていましたが、接続されていないため確認できません。見守りを続けるには、再接続したアカウントで見守りをオンにしてください。`,
+    stopOld: '以前のサインインの見守りを停止'
   },
   panel: {
     title: 'アウェアネス',

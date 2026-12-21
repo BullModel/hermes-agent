@@ -5,7 +5,7 @@ import type { ProfileScope } from '@/hermes'
 import { activeGatewayConnectionId } from '@/store/gateway'
 import { normalizeProfileKey } from '@/store/profile'
 
-import type { ConnectorCardModel } from '../types'
+import type { ConnectorCardModel, ConnectorWayHosted } from '../types'
 
 import { awarenessStatus, ConnectorRpcError, setAwarenessWatch } from './rpc'
 
@@ -72,7 +72,9 @@ export async function refreshAwareness(scope: ProfileScope): Promise<void> {
   } catch (cause) {
     patch(
       scope,
-      isUnknownMethod(cause) ? { error: null, loading: false, status: null } : { error: messageOf(cause), loading: false }
+      isUnknownMethod(cause)
+        ? { error: null, loading: false, status: null }
+        : { error: messageOf(cause), loading: false }
     )
   }
 }
@@ -181,6 +183,33 @@ export function watchedEntry(
         (entry.label === target.app || (target.alias !== null && entry.label === `${target.app}/${target.alias}`))
     )
   )
+}
+
+/**
+ * Whether a watched hosted sign-in is gone: its app is no longer connected, or the app's loaded
+ * accounts no longer include its connection (a reconnect minted a new id). Unknown (accounts not
+ * loaded yet) reads as not stale, so nothing is claimed before the list is known.
+ */
+export function isStaleSignIn(entry: AwarenessAccountStatus, cards: readonly ConnectorCardModel[]): boolean {
+  return staleAgainst(entry, cards.find(card => card.slug === entry.app)?.ways.hosted)
+}
+
+/** `isStaleSignIn` against one app's hosted way (its connection and the accounts it lists). */
+export function staleAgainst(
+  entry: AwarenessAccountStatus,
+  hosted: null | Pick<ConnectorWayHosted, 'accounts' | 'connected'> | undefined
+): boolean {
+  if (!entry.connection_id || !entry.app || !hosted) {
+    return false
+  }
+
+  if (hosted.connected === false) {
+    return true
+  }
+
+  const live = hosted.accounts.filter(account => !account.disabled)
+
+  return live.length > 0 && !live.some(account => account.connection_id === entry.connection_id)
 }
 
 /** What the user calls a watched account: its app's name as the Connections page shows it, never the raw key. */

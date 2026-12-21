@@ -15,6 +15,7 @@ import {
   awarenessFor,
   formatClock,
   formatCostToday,
+  isStaleSignIn,
   personReason,
   pollAwareness,
   refreshAwareness,
@@ -23,7 +24,7 @@ import {
 import type { ConnectorCardModel } from '../types'
 
 import { BrokenWatchNotice } from './broken-watch-notice'
-import { watchStatusLine } from './watch-card'
+import { watchReachLine, watchStatusLine } from './watch-card'
 
 export interface AwarenessPanelProps {
   /** The page's app cards, to name each watched account the way the page does. */
@@ -121,7 +122,10 @@ export function AwarenessPanel({ cards, profile }: AwarenessPanelProps) {
           <section aria-label={copy.today} className="grid gap-3" data-slot="awareness-today">
             <h3 className={GROUP_TITLE}>{copy.today}</h3>
             {/* The daily cap is a budget guard, not a number to track: named only once it held something back. */}
-            <p className="text-[length:var(--portal-type-body-size)] text-(--portal-text-primary)" data-slot="awareness-stepped-in">
+            <p
+              className="text-[length:var(--portal-type-body-size)] text-(--portal-text-primary)"
+              data-slot="awareness-stepped-in"
+            >
               {copy.steppedIn(status.wakes_today)}
             </p>
             {status.held_by_cap_today > 0 ? (
@@ -146,7 +150,12 @@ export function AwarenessPanel({ cards, profile }: AwarenessPanelProps) {
                 <h4 className={META}>{copy.accounts}</h4>
                 <ul className="grid">
                   {status.accounts.map(account => (
-                    <WatchedAccountRow account={account} key={account.key} name={watchedDisplayName(account, cards)} />
+                    <WatchedAccountRow
+                      account={account}
+                      key={account.key}
+                      name={watchedDisplayName(account, cards)}
+                      stale={isStaleSignIn(account, cards)}
+                    />
                   ))}
                 </ul>
               </div>
@@ -194,7 +203,9 @@ export function AwarenessPanel({ cards, profile }: AwarenessPanelProps) {
                   {copy.digestWindow(formatClock(status.digest_at, locale), digestSource)}
                 </span>
                 {status.next_digest_at ? (
-                  <span className={META}>{copy.nextDigest(formatDayTime(new Date(status.next_digest_at), locale))}</span>
+                  <span className={META}>
+                    {copy.nextDigest(formatDayTime(new Date(status.next_digest_at), locale))}
+                  </span>
                 ) : null}
               </div>
             </div>
@@ -208,10 +219,13 @@ export function AwarenessPanel({ cards, profile }: AwarenessPanelProps) {
 interface WatchedAccountRowProps {
   account: AwarenessAccountStatus
   name: string
+  /** The sign-in is no longer connected: never shown as watching. */
+  stale: boolean
 }
 
-function WatchedAccountRow({ account, name }: WatchedAccountRowProps) {
+function WatchedAccountRow({ account, name, stale }: WatchedAccountRowProps) {
   const { locale, t } = useI18n()
+  const reach = stale ? '' : watchReachLine(account, t.awareness.watch, locale)
 
   return (
     <li
@@ -221,8 +235,15 @@ function WatchedAccountRow({ account, name }: WatchedAccountRowProps) {
       <span className="min-w-0 flex-1 truncate text-[length:var(--portal-type-body-size)] text-(--portal-text-primary)">
         {name}
       </span>
-      <span className={META}>{watchStatusLine(account, t.awareness.watch, locale)}</span>
-      {account.broken ? (
+      <span className={META} data-slot="awareness-account-status">
+        {stale ? t.awareness.watch.noLongerConnected : watchStatusLine(account, t.awareness.watch, locale)}
+      </span>
+      {reach ? (
+        <span className={`w-full ${META}`} data-slot="awareness-account-reach">
+          {reach}
+        </span>
+      ) : null}
+      {account.broken && !stale ? (
         <div className="w-full">
           <BrokenWatchNotice detail={account.broken} name={name} />
         </div>

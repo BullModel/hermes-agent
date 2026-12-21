@@ -17,7 +17,13 @@ export const deAwareness: AwarenessCopy = {
     broken: (name: string) =>
       `Hermes konnte ${name} nicht prüfen. Es versucht es erneut; wenn das öfter passiert, verbinde es neu.`,
     details: 'Details',
-    inUseForWatching: 'Für das Beobachten in Gebrauch'
+    inUseForWatching: 'Für das Beobachten in Gebrauch',
+    checkedEvery: (minutes: number) => `alle ${minutes} Min.`,
+    pushArrived: (when: string) => `gesendete Änderung empfangen ${when}`,
+    noLongerConnected: 'nicht mehr verbunden',
+    staleSignIn: (name: string) =>
+      `Hermes hat eine frühere Anmeldung bei ${name} beobachtet, die nicht mehr verbunden ist, und kann sie nicht prüfen. Schalte das Beobachten für das neu verbundene Konto ein, damit es weiter beobachtet wird.`,
+    stopOld: 'Alte Anmeldung nicht mehr beobachten'
   },
   panel: {
     title: 'Aufmerksamkeit',
@@ -28,7 +34,8 @@ export const deAwareness: AwarenessCopy = {
     today: 'Heute',
     settings: 'Wann Hermes sich meldet',
     steppedIn: (n: number) => `Hermes hat sich heute ${n}-mal gemeldet`,
-    dailyLimitReached: (n: number) => `Tageslimit erreicht: Hermes hat ${n} weitere für deine Zusammenfassung aufgehoben`,
+    dailyLimitReached: (n: number) =>
+      `Tageslimit erreicht: Hermes hat ${n} weitere für deine Zusammenfassung aufgehoben`,
     itemsSorted: 'Sortierte Einträge',
     costToday: 'Kosten heute',
     costUnderCent: 'unter 0,01 $',

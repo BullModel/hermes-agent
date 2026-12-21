@@ -16,7 +16,13 @@ export const zhHantAwareness: AwarenessCopy = {
     paused: '已暫停',
     broken: (name: string) => `Hermes 無法檢查 ${name}。它會再試一次；如果一直這樣，請重新連線。`,
     details: '詳細資料',
-    inUseForWatching: '正在用於留意'
+    inUseForWatching: '正在用於留意',
+    checkedEvery: (minutes: number) => `每 ${minutes} 分鐘`,
+    pushArrived: (when: string) => `已收到推送更新 ${when}`,
+    noLongerConnected: '已不再連線',
+    staleSignIn: (name: string) =>
+      `Hermes 之前在關注一個已不再連線的 ${name} 登入，因此無法檢查。請為重新連線的帳號開啟關注，以繼續關注。`,
+    stopOld: '停止關注舊登入'
   },
   panel: {
     title: '感知',

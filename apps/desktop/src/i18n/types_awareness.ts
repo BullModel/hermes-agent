@@ -28,6 +28,13 @@ export interface AwarenessCopy {
     paused: string
     broken: (name: string) => string
     details: string
+    /** How the account reaches Hermes: the watcher's real interval, plus a push only once one arrived. */
+    checkedEvery: (minutes: number) => string
+    pushArrived: (when: string) => string
+    /** A watched sign-in of this app that is no longer among its connected accounts. */
+    noLongerConnected: string
+    staleSignIn: (name: string) => string
+    stopOld: string
     /** A watched local server's state, instead of "On, unused": watching reads it. */
     inUseForWatching: string
   }

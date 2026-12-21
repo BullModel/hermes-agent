@@ -17,7 +17,13 @@ export const ruAwareness: AwarenessCopy = {
     broken: (name: string) =>
       `Hermes не смог проверить ${name}. Он попробует снова; если это повторяется, подключите заново.`,
     details: 'Подробности',
-    inUseForWatching: 'Используется для слежения'
+    inUseForWatching: 'Используется для слежения',
+    checkedEvery: (minutes: number) => `каждые ${minutes} мин`,
+    pushArrived: (when: string) => `получено отправленное обновление ${when}`,
+    noLongerConnected: 'больше не подключён',
+    staleSignIn: (name: string) =>
+      `Hermes следил за прежним входом в ${name}, который больше не подключён, поэтому не может его проверить. Включите наблюдение для переподключённого аккаунта, чтобы оно продолжилось.`,
+    stopOld: 'Перестать следить за прежним входом'
   },
   panel: {
     title: 'Осведомлённость',
@@ -28,7 +34,8 @@ export const ruAwareness: AwarenessCopy = {
     retry: 'Повторить',
     today: 'Сегодня',
     settings: 'Когда Hermes вмешивается',
-    steppedIn: (n: number) => `Сегодня Hermes вмешался ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'раз' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'раза' : 'раз'}`,
+    steppedIn: (n: number) =>
+      `Сегодня Hermes вмешался ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'раз' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'раза' : 'раз'}`,
     dailyLimitReached: (n: number) => `Дневной лимит достигнут: Hermes отложил ещё ${n} для сводки`,
     itemsSorted: 'Разобрано элементов',
     costToday: 'Стоимость сегодня',

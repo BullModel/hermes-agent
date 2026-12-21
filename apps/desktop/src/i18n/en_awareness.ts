@@ -17,7 +17,13 @@ export const enAwareness: AwarenessCopy = {
     broken: (name: string) =>
       `Hermes couldn’t check ${name}. It will try again; if this keeps happening, reconnect it.`,
     details: 'Details',
-    inUseForWatching: 'In use for watching'
+    inUseForWatching: 'In use for watching',
+    checkedEvery: (minutes: number) => `every ${minutes} min`,
+    pushArrived: (when: string) => `pushed update received ${when}`,
+    noLongerConnected: 'no longer connected',
+    staleSignIn: (name: string) =>
+      `Hermes was watching an earlier ${name} sign-in that is no longer connected, so it can’t check it. Turn watching on for the account you reconnected to keep it watched.`,
+    stopOld: 'Stop watching the old sign-in'
   },
   panel: {
     title: 'Awareness',

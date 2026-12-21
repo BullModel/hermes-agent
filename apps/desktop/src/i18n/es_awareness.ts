@@ -17,7 +17,13 @@ export const esAwareness: AwarenessCopy = {
     broken: (name: string) =>
       `Hermes no pudo revisar ${name}. Lo volverá a intentar; si sigue pasando, vuelve a conectarlo.`,
     details: 'Detalles',
-    inUseForWatching: 'En uso para la vigilancia'
+    inUseForWatching: 'En uso para la vigilancia',
+    checkedEvery: (minutes: number) => `cada ${minutes} min`,
+    pushArrived: (when: string) => `actualización enviada recibida ${when}`,
+    noLongerConnected: 'ya no está conectada',
+    staleSignIn: (name: string) =>
+      `Hermes observaba un inicio de sesión anterior de ${name} que ya no está conectado, así que no puede revisarlo. Activa la observación en la cuenta que volviste a conectar para seguir observándola.`,
+    stopOld: 'Dejar de observar el inicio de sesión anterior'
   },
   panel: {
     title: 'Atención',

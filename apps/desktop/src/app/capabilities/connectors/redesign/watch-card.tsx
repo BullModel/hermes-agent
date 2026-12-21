@@ -13,6 +13,7 @@ import {
   awarenessFor,
   refreshAwareness,
   setWatching,
+  staleAgainst,
   watchedEntry,
   watchOnSpelling,
   type WatchTarget
@@ -86,8 +87,12 @@ export function WatchCard({ accounts, canReconnect, card, onReconnect, profile }
   }, [profile])
 
   const targets = watchTargets(card, accounts, state.status?.watchable_apps ?? [])
+  const hosted = card.ways.hosted ? { accounts, connected: card.ways.hosted.connected } : null
 
-  if (state.status === null || targets.length === 0) {
+  // A watched sign-in of this app that the reconnect replaced: it is not shown as watching anything.
+  const stale = (state.status?.accounts ?? []).filter(entry => entry.app === card.slug && staleAgainst(entry, hosted))
+
+  if (state.status === null || (targets.length === 0 && stale.length === 0)) {
     return null
   }
 
@@ -97,6 +102,13 @@ export function WatchCard({ accounts, canReconnect, card, onReconnect, profile }
     const outcome = await setWatching(profile, on || !entry ? watchOnSpelling(target) : entry.key, on)
 
     // The row's own status line already says Watching / Off; only a refusal or a caveat adds words.
+    setNotice(outcome.ok ? outcome.warning : `${copy.failed}: ${outcome.message}`)
+  }
+
+  const stopOld = async (key: string) => {
+    setNotice(null)
+    const outcome = await setWatching(profile, key, false)
+
     setNotice(outcome.ok ? outcome.warning : `${copy.failed}: ${outcome.message}`)
   }
 
@@ -118,6 +130,27 @@ export function WatchCard({ accounts, canReconnect, card, onReconnect, profile }
           {copy.learnMore}
         </Button>
       </div>
+      {stale.map(entry => (
+        <div
+          className="grid gap-1 rounded-md border border-(--portal-stroke-divider) p-2"
+          data-slot="awareness-stale-sign-in"
+          key={entry.key}
+          role="status"
+        >
+          <p className="text-[length:var(--portal-type-meta-size)] text-(--portal-text-secondary)">
+            {copy.staleSignIn(card.name)}
+          </p>
+          <Button
+            className="h-auto justify-self-start px-0"
+            disabled={state.pending.includes(entry.key)}
+            onClick={() => void stopOld(entry.key)}
+            size="inline"
+            variant="textStrong"
+          >
+            {copy.stopOld}
+          </Button>
+        </div>
+      ))}
       <ul className="grid">
         {targets.map(target => (
           <WatchRow
@@ -180,6 +213,24 @@ export function watchStatusLine(entry: undefined | WatchEntry, copy: WatchCopy, 
   return copy.statusWatching(entry.last_ok_at ? `${failed} · ${copy.lastWorked(ago(entry.last_ok_at))}` : failed)
 }
 
+/**
+ * How the account reaches Hermes, from what is known: the watcher's real interval, and a pushed
+ * update only once one was received here (a push registration alone says nothing). Empty when off.
+ */
+export function watchReachLine(entry: undefined | WatchEntry, copy: WatchCopy, locale: string): string {
+  if (!entry || entry.paused) {
+    return ''
+  }
+
+  const parts = entry.check_every_minutes ? [copy.checkedEvery(entry.check_every_minutes)] : []
+
+  if (entry.last_push_at) {
+    parts.push(copy.pushArrived(relativeTime(Date.parse(entry.last_push_at), Date.now(), locale)))
+  }
+
+  return parts.join(' · ')
+}
+
 function WatchRow({ entry, onChange, onReconnect, pending, target }: WatchRowProps) {
   const { locale, t } = useI18n()
   const copy = t.awareness.watch
@@ -200,6 +251,14 @@ function WatchRow({ entry, onChange, onReconnect, pending, target }: WatchRowPro
         >
           {watchStatusLine(entry, copy, locale)}
         </p>
+        {watchReachLine(entry, copy, locale) ? (
+          <p
+            className="text-[length:var(--portal-type-meta-size)] text-(--portal-text-tertiary)"
+            data-slot="awareness-watch-reach"
+          >
+            {watchReachLine(entry, copy, locale)}
+          </p>
+        ) : null}
         {entry?.broken ? (
           <BrokenWatchNotice detail={entry.broken} name={target.name} onReconnect={onReconnect} />
         ) : null}

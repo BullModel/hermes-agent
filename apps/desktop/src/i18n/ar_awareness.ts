@@ -16,7 +16,13 @@ export const arAwareness: AwarenessCopy = {
     paused: 'متوقف مؤقتًا',
     broken: (name: string) => `تعذّر على Hermes فحص ${name}. سيحاول مجددًا؛ إن تكرر ذلك فأعد ربطه.`,
     details: 'التفاصيل',
-    inUseForWatching: 'قيد الاستخدام للمتابعة'
+    inUseForWatching: 'قيد الاستخدام للمتابعة',
+    checkedEvery: (minutes: number) => `كل ${minutes} دقيقة`,
+    pushArrived: (when: string) => `وصل تحديث مُرسَل ${when}`,
+    noLongerConnected: 'لم يعد متصلاً',
+    staleSignIn: (name: string) =>
+      `كان Hermes يراقب تسجيل دخول سابقاً إلى ${name} لم يعد متصلاً، لذا لا يمكنه التحقق منه. فعّل المراقبة للحساب الذي أعدت ربطه ليظل مراقَباً.`,
+    stopOld: 'إيقاف مراقبة تسجيل الدخول القديم'
   },
   panel: {
     title: 'الانتباه',

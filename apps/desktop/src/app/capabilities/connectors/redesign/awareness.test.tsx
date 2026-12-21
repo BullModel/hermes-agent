@@ -228,6 +228,94 @@ describe('Let Hermes watch this', () => {
     expect(calls(request, 'awareness.watch.set')).toEqual([{ account: 'gmail@conn_1', on: false }])
   })
 
+  it('after a reconnect with a new id, never shows the new account as watched and asks for consent again', async () => {
+    const old = entry({
+      app: 'gmail',
+      connection_id: 'conn_old',
+      key: 'gmail@conn_old',
+      label: 'gmail/work',
+      last_check_at: new Date(Date.now() - 60_000).toISOString()
+    })
+
+    const request = serveAwareness([old])
+
+    const { container } = renderWith(
+      <>
+        <Watch accounts={[ACCOUNT]} card={GMAIL} />
+        <AwarenessPanel cards={[GMAIL]} profile={SCOPE} />
+      </>
+    )
+
+    const toggle = await screen.findByRole('switch', { name: 'Let Hermes watch work' })
+    expect(toggle.getAttribute('aria-checked')).toBe('false') // the reconnected account is not watched
+    const stale = screen.getByText(/earlier Gmail sign-in that is no longer connected/)
+    expect(stale.textContent).toContain('Turn watching on for the account you reconnected')
+    // The panel names the old sign-in as gone, not as watching.
+    await waitFor(() => expect(container.querySelector('[data-awareness-account="gmail@conn_old"]')).not.toBeNull())
+    const row = container.querySelector('[data-awareness-account="gmail@conn_old"]') as HTMLElement
+    expect(within(row).getByText('no longer connected')).toBeTruthy()
+    expect(row.textContent).not.toContain('Watching')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop watching the old sign-in' }))
+
+    await waitFor(() => expect(screen.queryByText(/no longer connected/)).toBeNull())
+    expect(calls(request, 'awareness.watch.set')).toEqual([{ account: 'gmail@conn_old', on: false }])
+    expect(toggle.getAttribute('aria-checked')).toBe('false') // nothing was turned on for the user
+  })
+
+  it('keeps showing Watching when stopping fails, and says it could not change', async () => {
+    const request = serveAwareness([
+      entry({ app: 'gmail', connection_id: 'conn_1', key: 'gmail@conn_1', label: 'gmail/work' })
+    ])
+
+    const serve = request.getMockImplementation()!
+
+    request.mockImplementation(async (method: string, params: Record<string, unknown>) => {
+      if (method === 'awareness.watch.set') {
+        throw new Error('database is locked')
+      }
+
+      return serve(method, params)
+    })
+
+    renderWith(<Watch accounts={[ACCOUNT]} card={GMAIL} />)
+
+    const toggle = await screen.findByRole('switch', { name: 'Let Hermes watch work' })
+    fireEvent.click(toggle)
+
+    expect((await screen.findByRole('alert')).textContent).toBe('Could not change watching: database is locked')
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    expect(statusLines()).toEqual(['Watching · not checked yet'])
+  })
+
+  it('says how often it checks, and a push only once a pushed update arrived', async () => {
+    const watched = (lastPush: null | string) =>
+      entry({
+        app: 'gmail',
+        check_every_minutes: 5,
+        connection_id: 'conn_1',
+        key: 'gmail@conn_1',
+        label: 'gmail/work',
+        last_push_at: lastPush
+      })
+
+    serveAwareness([watched(null)])
+    const first = renderWith(<Watch accounts={[ACCOUNT]} card={GMAIL} />)
+    await waitFor(() =>
+      expect(first.container.querySelector('[data-slot="awareness-watch-reach"]')?.textContent).toBe('every 5 min')
+    )
+    first.unmount()
+    $awareness.set({})
+
+    serveAwareness([watched(new Date(Date.now() - 2 * 60_000).toISOString())])
+    const second = renderWith(<Watch accounts={[ACCOUNT]} card={GMAIL} />)
+    await waitFor(() =>
+      expect(second.container.querySelector('[data-slot="awareness-watch-reach"]')?.textContent).toMatch(
+        /^every 5 min · pushed update received 2 min/
+      )
+    )
+  })
+
   it('offers a profile MCP server as mcp:<server> and nothing for an app without a watcher', async () => {
     serveAwareness()
 
@@ -244,8 +332,8 @@ describe('Let Hermes watch this', () => {
   })
 })
 
-describe('Watching a plugin\'s server', () => {
-  it('offers a server a plugin brings like the user\'s own, as mcp:<server>', async () => {
+describe("Watching a plugin's server", () => {
+  it("offers a server a plugin brings like the user's own, as mcp:<server>", async () => {
     const request = serveAwareness()
 
     renderWith(<Watch accounts={[]} card={{ ...MAILFEED, plugin: 'mailplug' } as ConnectorCardModel} />)
